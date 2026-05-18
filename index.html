@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SDGs Plastic-Free Sustainability – Beach Cleanup</title>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      user-select:none;
+    }
+
+    body{
+      overflow:hidden;
+      font-family:Arial, Helvetica, sans-serif;
+      background:#87d7ff;
+    }
+
+    /* Beach Scene */
+    .game-area{
+      position:relative;
+      width:100vw;
+      height:100vh;
+      overflow:hidden;
+      background:
+        linear-gradient(to bottom,
+          #6fd2ff 0%,
+          #6fd2ff 50%,
+          #00b7ff 51%,
+          #2fd2ff 56%,
+          #f4d28b 57%,
+          #f0c97b 100%);
+    }
+
+    /* Decorative waves */
+    .wave{
+      position:absolute;
+      width:120%;
+      height:70px;
+      left:-10%;
+      background:rgba(255,255,255,0.35);
+      border-radius:50%;
+      animation:waveMove 8s linear infinite;
+    }
+
+    .wave1{
+      top:48%;
+    }
+
+    .wave2{
+      top:51%;
+      opacity:0.5;
+      animation-duration:12s;
+    }
+
+    @keyframes waveMove{
+      from{ transform:translateX(0); }
+      to{ transform:translateX(60px); }
+    }
+
+    /* Header */
+    .top-bar{
+      position:absolute;
+      top:0;
+      left:0;
+      width:100%;
+      padding:18px 24px;
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      z-index:10;
+    }
+
+    .title{
+      color:#08324a;
+      font-size:34px;
+      font-weight:900;
+      text-shadow:1px 1px 3px rgba(255,255,255,0.7);
+      max-width:65%;
+    }
+
+    .scoreboard{
+      text-align:right;
+      background:rgba(255,255,255,0.75);
+      padding:12px 18px;
+      border-radius:12px;
+      color:#08324a;
+      font-weight:bold;
+      box-shadow:0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .scoreboard div{
+      margin:4px 0;
+      font-size:18px;
+    }
+
+    /* Trash Items */
+    .trash{
+      position:absolute;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      cursor:pointer;
+      transition:
+        transform 0.2s ease,
+        opacity 0.3s ease;
+      filter:drop-shadow(2px 4px 3px rgba(0,0,0,0.25));
+    }
+
+    .trash:hover{
+      transform:scale(1.15) rotate(5deg);
+    }
+
+    .trash.collected{
+      opacity:0;
+      transform:scale(0);
+      pointer-events:none;
+    }
+
+    /* Completion Overlay */
+    .complete-screen{
+      position:absolute;
+      inset:0;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      flex-direction:column;
+      background:rgba(0,0,0,0.6);
+      z-index:50;
+      color:white;
+      text-align:center;
+    }
+
+    .complete-screen h1{
+      font-size:70px;
+      margin-bottom:20px;
+      text-shadow:0 0 12px rgba(255,255,255,0.5);
+    }
+
+    .complete-screen p{
+      font-size:28px;
+      margin-bottom:25px;
+    }
+
+    .restart-btn{
+      padding:14px 28px;
+      font-size:22px;
+      border:none;
+      border-radius:12px;
+      background:#00c853;
+      color:white;
+      cursor:pointer;
+      font-weight:bold;
+      transition:0.2s;
+    }
+
+    .restart-btn:hover{
+      background:#00a844;
+      transform:scale(1.05);
+    }
+
+    /* Small floating clouds */
+    .cloud{
+      position:absolute;
+      background:white;
+      border-radius:50px;
+      opacity:0.8;
+    }
+
+    .cloud::before,
+    .cloud::after{
+      content:"";
+      position:absolute;
+      background:white;
+      border-radius:50%;
+    }
+
+    .cloud1{
+      width:140px;
+      height:50px;
+      top:60px;
+      left:8%;
+    }
+
+    .cloud1::before{
+      width:60px;
+      height:60px;
+      left:15px;
+      top:-20px;
+    }
+
+    .cloud1::after{
+      width:70px;
+      height:70px;
+      right:15px;
+      top:-25px;
+    }
+
+    .cloud2{
+      width:180px;
+      height:60px;
+      top:100px;
+      right:12%;
+    }
+
+    .cloud2::before{
+      width:70px;
+      height:70px;
+      left:20px;
+      top:-25px;
+    }
+
+    .cloud2::after{
+      width:80px;
+      height:80px;
+      right:25px;
+      top:-30px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="game-area" id="gameArea">
+
+  <div class="wave wave1"></div>
+  <div class="wave wave2"></div>
+
+  <div class="cloud cloud1"></div>
+  <div class="cloud cloud2"></div>
+
+  <!-- Header -->
+  <div class="top-bar">
+    <div class="title">
+      SDGs Plastic-Free Sustainability – Beach Cleanup
+    </div>
+
+    <div class="scoreboard">
+      <div>Score: <span id="score">0</span></div>
+      <div>Collected: <span id="collected">0</span> / 50</div>
+      <div>Remaining: <span id="remaining">50</span></div>
+    </div>
+  </div>
+
+  <!-- Completion -->
+  <div class="complete-screen" id="completeScreen">
+    <h1>Mission Complete!</h1>
+    <p>The beach is now cleaner and more sustainable 🌍</p>
+    <button class="restart-btn" onclick="location.reload()">
+      Go to the Next Level
+    </button>
+  </div>
+
+</div>
+
+<script>
+  const gameArea = document.getElementById("gameArea");
+  const scoreEl = document.getElementById("score");
+  const collectedEl = document.getElementById("collected");
+  const remainingEl = document.getElementById("remaining");
+  const completeScreen = document.getElementById("completeScreen");
+
+  let score = 0;
+  let collected = 0;
+
+  // Trash types with icon, size, and score
+  const trashTypes = [
+    { icon: "🧴", min: 26, max: 42, points: 15, name: "Plastic Bottle" },
+    { icon: "🥤", min: 28, max: 44, points: 12, name: "Drink Cup" },
+    { icon: "🛍️", min: 30, max: 50, points: 18, name: "Plastic Bag" },
+    { icon: "📦", min: 24, max: 38, points: 10, name: "Paper Container" },
+    { icon: "🍱", min: 28, max: 42, points: 14, name: "Foam Box" },
+    { icon: "🧃", min: 24, max: 40, points: 11, name: "Juice Carton" },
+    { icon: "🗑️", min: 32, max: 48, points: 20, name: "Large Waste" },
+    { icon: "🥫", min: 24, max: 36, points: 13, name: "Metal Can" }
+  ];
+
+  function random(min, max){
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function createTrash(index){
+
+    const type = trashTypes[random(0, trashTypes.length - 1)];
+
+    const trash = document.createElement("div");
+    trash.className = "trash";
+    trash.innerHTML = type.icon;
+
+    // Random size
+    const size = random(type.min, type.max);
+
+    trash.style.fontSize = size + "px";
+
+    // Random rotation
+    const rotation = random(0, 360);
+
+    // Random position ONLY on lower half (beach area)
+    const x = random(10, window.innerWidth - 80);
+    const y = random(window.innerHeight * 0.58, window.innerHeight - 80);
+
+    trash.style.left = x + "px";
+    trash.style.top = y + "px";
+    trash.style.transform = `rotate(${rotation}deg)`;
+
+    trash.dataset.points = type.points;
+
+    // Click event
+    trash.addEventListener("click", () => {
+
+      if(trash.classList.contains("collected")) return;
+
+      const points = parseInt(trash.dataset.points);
+
+      score += points;
+      collected++;
+
+      scoreEl.textContent = score;
+      collectedEl.textContent = collected;
+      remainingEl.textContent = 50 - collected;
+
+      trash.classList.add("collected");
+
+      // Floating score text
+      const popup = document.createElement("div");
+      popup.textContent = "+" + points;
+      popup.style.position = "absolute";
+      popup.style.left = trash.style.left;
+      popup.style.top = trash.style.top;
+      popup.style.color = "#0b5";
+      popup.style.fontWeight = "bold";
+      popup.style.fontSize = "22px";
+      popup.style.zIndex = "100";
+      popup.style.transition = "all 0.8s ease";
+
+      gameArea.appendChild(popup);
+
+      setTimeout(() => {
+        popup.style.transform = "translateY(-40px)";
+        popup.style.opacity = "0";
+      }, 50);
+
+      setTimeout(() => popup.remove(), 900);
+
+      // End game
+      if(collected >= 50){
+        setTimeout(() => {
+          completeScreen.style.display = "flex";
+        }, 600);
+      }
+    });
+
+    gameArea.appendChild(trash);
+  }
+
+  // Generate 50 trash items
+  for(let i = 0; i < 50; i++){
+    createTrash(i);
+  }
+</script>
+
+</body>
+</html>
